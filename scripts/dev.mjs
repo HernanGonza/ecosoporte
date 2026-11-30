@@ -14,6 +14,17 @@ const TOPE_MS = 12_000;
 cargarEnv();
 // La aplicación asume producción si no se indica otra cosa.
 process.env.NODE_ENV ||= 'development';
+// `--portal`: acepta el ingreso desde el EcoPortal que corre en esta computadora.
+if (process.argv.includes('--portal')) {
+  process.env.WEB_PORT ||= '5175';
+  process.env.API_PORT ||= '3010';
+  process.env.APP_URL ||= `http://localhost:${process.env.WEB_PORT}`;
+  process.env.PORTAL_URL ||= 'http://localhost:5273/';
+  process.env.PORTAL_JWT_ALG ||= 'RS256';
+  process.env.PORTAL_JWT_ISSUER ||= 'http://localhost:3200';
+  process.env.PORTAL_JWT_JWKS_URL ||= 'http://localhost:3200/.well-known/jwks.json';
+  process.env.PORTAL_JWT_AUDIENCE ||= 'ecosoporte';
+}
 desactivarGanchosDeSalida();
 const compilado = process.argv.includes('--build');
 

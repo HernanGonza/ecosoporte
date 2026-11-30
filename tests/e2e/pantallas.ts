@@ -78,7 +78,7 @@ export const PANTALLAS: Pantalla[] = [
     movil: true,
     oscuro: true,
     ir: async (page) => {
-      await ruta('/login', 'Mesa de soporte técnico')(page);
+      await ruta('/login', 'Ingresar')(page);
       await expect(page.getByTestId('altcha').getByRole('checkbox')).toBeVisible();
     },
   },

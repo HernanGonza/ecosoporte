@@ -107,7 +107,7 @@ export function cargarConfig(env: Record<string, string | undefined> = process.e
     mailsDir: path.join(dataDir, 'mails'),
     adjuntosPermitidos: e.ADJUNTOS_PERMITIDOS.toLowerCase().split(/[\s,.]+/).filter(Boolean),
     seedDemo: e.SEED_DEMO ? e.SEED_DEMO === 'true' : !produccion,
-    portalLogoutUrl: e.PORTAL_LOGOUT_URL || e.PORTAL_URL,
+    portalLogoutUrl: e.PORTAL_LOGOUT_URL || '/login',
   };
 }
 export type Config = ReturnType<typeof cargarConfig>;

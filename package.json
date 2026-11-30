@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "dev:portal": "node scripts/dev.mjs --portal",
     "dev:api": "npm run dev -w @eco/api",
     "dev:worker": "npm run dev -w @eco/worker",
     "dev:web": "npm run dev -w @eco/web",

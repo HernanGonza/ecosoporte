@@ -8,7 +8,10 @@ export interface Preferencias {
   /** Atajos de una sola tecla en el tablero. */
   atajos: boolean;
 }
-const DEFECTO: Preferencias = { tema: 'claro', sonido: false, notificaciones: false, menuColapsado: false, atajos: true };
+/** Hasta que la persona elija, el tema sigue al del sistema. */
+const temaDelSistema = (): Preferencias['tema'] =>
+  globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+const DEFECTO: Preferencias = { tema: temaDelSistema(), sonido: false, notificaciones: false, menuColapsado: false, atajos: true };
 
 export const preferencias = crearAlmacen<Preferencias>({ ...DEFECTO, ...guardado.leer('preferencias', {}) });
 

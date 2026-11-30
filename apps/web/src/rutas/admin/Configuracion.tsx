@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
-import { toast } from 'sonner';
+import { alerta, toast } from '../../lib/mensajes';
 import type { Configuracion } from '@eco/shared/schemas';
 import { Boton, Campo, Encabezado, ErrorVista, Esqueletos } from '../../componentes/ui/basicos';
 import { api } from '../../lib/api';
@@ -28,7 +28,6 @@ function Formulario({ inicial }: { inicial: Configuracion }) {
   const qc = useQueryClient();
   const [c, setC] = useState(inicial);
   const [feriado, setFeriado] = useState('');
-  const [error, setError] = useState<string>();
   const cal = c.calendario;
   const calendario = (x: Partial<Configuracion['calendario']>) => setC((v) => ({ ...v, calendario: { ...v.calendario, ...x } }));
   const guardar = useMutation({
@@ -49,8 +48,8 @@ function Formulario({ inicial }: { inicial: Configuracion }) {
           : !(c.adjuntoMaxMb >= 1 && c.adjuntoMaxMb <= 50)
             ? 'El tamaño máximo debe estar entre 1 y 50 MB.'
             : undefined;
-    setError(fallo);
-    if (!fallo) guardar.mutate();
+    if (fallo) void alerta(fallo);
+    else guardar.mutate();
   };
   return (
     <div className="mx-auto max-w-3xl">
@@ -131,11 +130,6 @@ function Formulario({ inicial }: { inicial: Configuracion }) {
             Los solicitantes pueden ver los pedidos de su área
           </label>
         </section>
-        {error && (
-          <p role="alert" className="text-sm text-peligro">
-            {error}
-          </p>
-        )}
         <Boton type="submit" className="self-end" ocupado={guardar.isPending}>
           Guardar configuración
         </Boton>

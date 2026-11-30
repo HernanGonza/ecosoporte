@@ -1,13 +1,13 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { toast } from 'sonner';
+import { toast } from '../src/lib/mensajes';
 import { ErrorApiCliente } from '../src/lib/api';
 import type { DatosKanban } from '../src/lib/cache';
 import { claves, qKanban } from '../src/lib/consultas';
 import { buscarTicket, MENSAJE_CONFLICTO, mutarTicket } from '../src/lib/optimista';
 import { ticket } from './ayudas';
 
-vi.mock('sonner', () => ({ toast: { warning: vi.fn(), error: vi.fn() } }));
+vi.mock('../src/lib/mensajes', () => ({ toast: { warning: vi.fn(), error: vi.fn() } }));
 
 function preparar(id: string) {
   const qc = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });

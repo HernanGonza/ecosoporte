@@ -1,3 +1,4 @@
+import { confirmar } from '../../lib/mensajes';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
@@ -42,7 +43,11 @@ export function RespuestasRapidas({ cerrar }: { cerrar: () => void }) {
               variante="fantasma"
               tamano="iconoSm"
               aria-label={`Eliminar ${r.titulo}`}
-              onClick={() => window.confirm(`¿Eliminar la respuesta «${r.titulo}»?`) && borrar.mutate(r.id)}
+              onClick={() =>
+                  void confirmar({ titulo: `¿Eliminar la respuesta «${r.titulo}»?`, confirmar: 'Sí, eliminar', peligro: true }).then(
+                    (si) => si && borrar.mutate(r.id),
+                  )
+                }
             >
               <Trash2 aria-hidden className="size-4" />
             </Boton>

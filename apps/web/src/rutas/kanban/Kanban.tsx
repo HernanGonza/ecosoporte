@@ -13,7 +13,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '../../lib/mensajes';
 import { COLUMNAS_KANBAN, ETIQUETA_ESTADO, puedeTransicionar, type Estado } from '@eco/shared/dominio';
 import { SALAS } from '@eco/shared/realtime';
 import type { Persona, TicketResumen } from '@eco/shared/schemas';

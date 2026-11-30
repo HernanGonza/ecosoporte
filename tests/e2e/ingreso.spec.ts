@@ -31,14 +31,15 @@ test('ingreso local con contraseña y verificación ALTCHA', async ({ abrir }) =
     await boton.click();
   };
   await completar('una-clave-equivocada');
-  await expect(page.getByRole('alert')).toBeVisible();
+  const aviso = page.getByRole('dialog', { name: 'Revise los datos' });
+  await expect(aviso).toBeVisible();
+  await aviso.getByRole('button', { name: 'Entendido' }).click();
   await completar(CLAVE_DEMO);
   await expect(page).toHaveURL(/\/kanban/);
   await expect(page.getByTestId('menu-usuario')).toBeVisible();
 
   await page.getByTestId('menu-usuario').click();
   await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
-  // En las pruebas PORTAL_URL apunta al ingreso propio.
   await expect(page).toHaveURL(/\/login$/);
   expect((await page.request.get('/api/auth/yo')).status()).toBe(401);
 });

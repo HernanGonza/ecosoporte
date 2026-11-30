@@ -89,7 +89,7 @@ existe para armar la botonera; cada sistema conserva login propio de respaldo; c
 3. **Login de respaldo** (`/login`): email + contraseña (argon2id) + ALTCHA (`altcha` + `altcha-lib`). Rate
    limit por IP y por email. Botón principal "Ingresar con el Portal del Ministerio" (a `PORTAL_URL`) y debajo
    el formulario. Recupero de contraseña por mail con token de un solo uso.
-4. **Logout**: borra la sesión local y redirige a `PORTAL_URL` (`PORTAL_LOGOUT_URL` configurable).
+4. **Logout**: borra la sesión local y redirige al ingreso propio, `/login` (`PORTAL_LOGOUT_URL` configurable).
 5. **Personal**: `PersonalProvider.buscarPorEmail(email) → { nombre, area_id, area_nombre, activo } | null`.
    `PersonalPostgresProvider` (si `PERSONAL_DATABASE_URL`, solo lectura; tabla/columnas en un único archivo) y
    `PersonalMockProvider` (default local, empleados del seed). En cada ingreso se actualizan nombre, área y

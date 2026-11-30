@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn';
 import { FlorLapacho } from '../FlorLapacho';
 
 export const estilosBoton = cva(
-  'inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-55',
+  'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-55',
   {
     variants: {
       variante: {

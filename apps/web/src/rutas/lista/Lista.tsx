@@ -10,7 +10,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download, SlidersHorizontal } from 'lucide-react';
-import { toast } from 'sonner';
+import { alerta, confirmar, toast } from '../../lib/mensajes';
 import {
   ESTADOS,
   ETIQUETA_ESTADO,
@@ -360,15 +360,13 @@ function Masivas({
   limpiar: (s: RowSelectionState) => void;
 }) {
   const qc = useQueryClient();
-  const [errores, setErrores] = useState<string[]>([]);
   const aplicar = useMutation({
     mutationFn: (cambios: { estado?: Estado; prioridad?: Prioridad; asignadoId?: string | null }) =>
       api<ResultadoMasivo>('/api/tickets/masivo', { metodo: 'POST', cuerpo: { ids, cambios } }),
     onSuccess: (r) => {
       if (r.actualizados.length) toast.success(`${r.actualizados.length} ticket(s) actualizados.`);
       const lista = r.errores.map((e) => `${items.find((t) => t.id === e.id)?.codigo ?? e.id}: ${e.mensaje}`);
-      setErrores(lista);
-      if (lista.length) toast.error(`${lista.length} ticket(s) no se pudieron actualizar.`);
+      if (lista.length) void alerta(`${lista.length} ticket(s) no se pudieron actualizar. ${lista.join(' · ')}`);
       // Quedan seleccionados solo los que fallaron.
       limpiar(Object.fromEntries(r.errores.map((e) => [e.id, true])));
       void qc.invalidateQueries({ queryKey: claves.tickets });
@@ -383,7 +381,10 @@ function Masivas({
       disabled={aplicar.isPending}
       onChange={(e) => {
         const v = e.target.value;
-        if (v && window.confirm(`¿Aplicar el cambio a ${ids.length} ticket(s)?`)) elegir(v);
+        if (v)
+          void confirmar({ titulo: `¿Aplicar el cambio a ${ids.length} ticket(s)?`, confirmar: 'Sí, aplicar' }).then(
+            (si) => si && elegir(v),
+          );
       }}
     >
       <option value="">{texto}…</option>
@@ -407,13 +408,6 @@ function Masivas({
           Quitar selección
         </Boton>
       </div>
-      {errores.length > 0 && (
-        <ul role="alert" className="mt-2 list-disc pl-5 text-sm">
-          {errores.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }

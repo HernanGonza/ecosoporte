@@ -1,5 +1,5 @@
 /*
- * Única fuente de color de la web. Base: tokens del Ministerio (brandbook 2024 y Wiki).
+ * Única fuente de color de la web. Base: los mismos colores que la Wiki (brandbook 2024).
  * Derivados: verdes, oliva, lapacho, ocres y tierras. Todo en hexadecimal para que
  * test/contraste.test.ts pueda verificar WCAG AA en ambos modos.
  */
@@ -8,32 +8,41 @@
 
   /* Base de marca */
   --eco-verde: #3e6c51;
-  --eco-texto: #231f20;
+  --eco-texto: #1c2a22;
   --eco-lapacho: #c9346c;
   --eco-lapacho-claro: #f5a5bf;
-  --eco-beige: #f7f5f2;
+  --eco-beige: #f5f3ef;
   --eco-blanco: #ffffff;
+
+  /* Franja institucional de las pantallas de ingreso: igual en ambos temas. */
+  --panel: var(--eco-verde);
+  --panel-texto: var(--eco-blanco);
+  --sombra-flor: #00000026;
+  --panel-etiqueta: #cad6a6;
+  --panel-destacado: var(--eco-lapacho-claro);
+  --panel-fondo-sombra: #1f3329;
+  --panel-placa: var(--eco-beige);
 
   /* Superficies y texto */
   --fondo: var(--eco-beige);
   --superficie: var(--eco-blanco);
-  --superficie-2: #efece5;
+  --superficie-2: #ece9e2;
   --texto: var(--eco-texto);
-  --texto-suave: #586158;
+  --texto-suave: #5d6a62;
   --borde: #dedad0;
   --borde-fuerte: #8a8d7f;
   --foco: var(--eco-verde);
-  --velo: #231f2073;
+  --velo: #1c2a2273;
   --sombra-suave: 0 1px 2px #231f2014, 0 1px 3px #231f200f;
   --sombra-alta: 0 12px 32px #231f202e;
   --brillo: #ffffffb3;
 
   /* Acciones */
   --primario: var(--eco-verde);
-  --primario-fuerte: #2f553f;
+  --primario-fuerte: #325742;
   --primario-texto: var(--eco-blanco);
-  --primario-suave: #e4ecdf;
-  --primario-sobre-suave: #23342c;
+  --primario-suave: #e6ebe0;
+  --primario-sobre-suave: #1f3329;
   --enlace: #32604a;
   --acento: #b82c61;
   --acento-texto: var(--eco-blanco);
@@ -49,7 +58,7 @@
   --exito-sobre-suave: #23502f;
   --nota-fondo: #fbf3cf;
   --nota-borde: #a98a14;
-  --nota-texto: #231f20;
+  --nota-texto: #1c2a22;
 
   /* Estados (texto sobre fondo + color de marca gráfica) */
   --estado-nuevo-fondo: #fbe3ea;
@@ -116,12 +125,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --fondo: #0f1713;
-  --superficie: #17211b;
-  --superficie-2: #1f2c24;
-  --texto: #ecf0ea;
-  --texto-suave: #a3b2a6;
-  --borde: #2a3b30;
+  --fondo: #0d1611;
+  --superficie: #141f18;
+  --superficie-2: #1b2a21;
+  --texto: #e9efe9;
+  --texto-suave: #96a79b;
+  --borde: #243329;
   --borde-fuerte: #66806e;
   --foco: #9bcdae;
   --velo: #000000a6;
@@ -129,10 +138,10 @@
   --sombra-alta: 0 12px 32px #000000a6;
   --brillo: #ffffff14;
 
-  --primario: #8cc2a0;
-  --primario-fuerte: #a6d3b7;
-  --primario-texto: #0f1713;
-  --primario-suave: #223a2c;
+  --primario: #86b99a;
+  --primario-fuerte: #aacdb9;
+  --primario-texto: #0d1611;
+  --primario-suave: #24382b;
   --primario-sobre-suave: #d5eadc;
   --enlace: #9bcdae;
   --acento: #f08cb0;

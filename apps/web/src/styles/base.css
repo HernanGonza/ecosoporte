@@ -40,12 +40,16 @@
   --color-conexion-si: var(--conexion-si);
   --color-conexion-no: var(--conexion-no);
   --color-firma: var(--firma-verde);
+  --color-panel: var(--panel);
+  --color-panel-texto: var(--panel-texto);
+  --color-panel-etiqueta: var(--panel-etiqueta);
+  --color-panel-destacado: var(--panel-destacado);
 
   --font-sans: 'Oak Sans', Inter, system-ui, sans-serif;
   --radius-sm: 0.4rem;
   --radius-md: 0.65rem;
   --radius-lg: 0.9rem;
-  --radius-xl: 1.2rem;
+  --radius-xl: 1.25rem;
   --shadow-*: initial;
   --shadow-suave: var(--sombra-suave);
   --shadow-alta: var(--sombra-alta);
@@ -86,10 +90,20 @@
     outline: 2px solid var(--foco);
     outline-offset: 2px;
   }
+  /* La "manito" en todo lo que se puede accionar (igual en todos los sistemas Eco). */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),
+  [role='menuitem']:not([data-disabled]),
+  [role='option']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='switch']:not(:disabled),
   select:not(:disabled),
-  summary {
+  summary,
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='file']:not(:disabled),
+  input[type='submit']:not(:disabled) {
     cursor: pointer;
   }
   ::selection {
@@ -100,10 +114,10 @@
     accent-color: var(--primario);
   }
   h1 {
-    font-size: 1.5rem;
-    line-height: 2rem;
+    font-size: 1.875rem;
+    line-height: 2.25rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
   h2 {
     font-size: 1.125rem;
@@ -119,7 +133,7 @@
     width: 100%;
     min-height: 2.5rem;
     border: 1px solid var(--borde-fuerte);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xl);
     background: var(--superficie);
     color: var(--texto);
     padding: 0.4rem 0.75rem;
@@ -134,9 +148,78 @@
   .tarjeta {
     background: var(--superficie);
     border: 1px solid var(--borde);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     box-shadow: var(--sombra-suave);
   }
+  /* Columna del ingreso: misma posición y medidas en todos los sistemas Eco. */
+  .ingreso {
+    padding-top: max(1.5rem, calc(50dvh - 22rem));
+  }
+  .ingreso .entrada {
+    min-height: 2.75rem;
+    border-radius: calc(infinity * 1px);
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+  }
+  .ingreso .entrada,
+  .ingreso button[type="submit"],
+  .ingreso altcha-widget {
+    --altcha-color-border: var(--borde);
+    border-color: var(--borde) !important;
+  }
+  .ingreso altcha-widget {
+    font-size: 0.875rem;
+  }
+  .ingreso label {
+    line-height: 1.25rem;
+  }
+  .ingreso .gap-1 {
+    gap: 0.375rem !important;
+  }
+  /* Pie común de los sistemas Eco. La firma de Misiones no se recolorea: va sobre una placa clara. */
+  .pie-eco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: url('/marca/patron-flores.svg') right center / auto 100% no-repeat, var(--panel-fondo-sombra);
+    color: var(--panel-texto);
+    font-size: 0.875rem;
+  }
+  .pie-eco p {
+    max-width: 40rem;
+  }
+  .pie-eco img {
+    height: 2.25rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background: var(--panel-placa);
+  }
+  /* Patrón de flores del key visual, el mismo de la Wiki. */
+  .patron-flores {
+    background: url('/marca/patron-flores.svg') center / cover no-repeat;
+  }
+  .panel-sombra {
+    background: linear-gradient(to top, color-mix(in srgb, var(--panel-fondo-sombra) 85%, transparent), color-mix(in srgb, var(--panel-fondo-sombra) 20%, transparent) 50%, transparent);
+  }
+  /* Flor grande del ingreso: misma entrada y flotación que en la Wiki. */
+  .flor-entrada {
+    filter: drop-shadow(0 25px 25px var(--sombra-flor));
+    animation: eco-entrada 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, eco-flotar 7s ease-in-out 0.9s infinite;
+  }
+  @keyframes eco-entrada {
+    0% { opacity: 0; scale: 0.5; transform: rotate(-40deg); }
+    55% { opacity: 1; scale: 1.08; transform: rotate(6deg); }
+    78% { scale: 0.98; transform: rotate(-2deg); }
+    100% { opacity: 1; scale: 1; transform: rotate(0deg); }
+  }
+  @keyframes eco-flotar {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    50% { translate: 0 -10px; rotate: 4deg; }
+  }
+  @media (prefers-reduced-motion: reduce) { .flor-entrada { animation: none; } }
   .esqueleto {
     border-radius: var(--radius-md);
     background: linear-gradient(90deg, var(--superficie-2) 25%, var(--brillo) 50%, var(--superficie-2) 75%)
@@ -196,7 +279,7 @@
     animation: respirar 5s ease-in-out infinite;
   }
   altcha-widget {
-    --altcha-border-radius: var(--radius-md);
+    --altcha-border-radius: var(--radius-xl);
     --altcha-color-base: var(--superficie);
     --altcha-color-border: var(--borde-fuerte);
     --altcha-color-border-focus: var(--foco);
@@ -244,3 +327,8 @@
     animation: none !important;
   }
 }
+
+/* Ingreso sin desplazamiento: en pantallas bajas el formulario se achica (igual en los sistemas Eco). */
+@media (max-height: 627px) { .ingreso-columna { zoom: 0.9; } }
+@media (max-height: 567px) { .ingreso-columna { zoom: 0.8; } }
+@media (max-height: 507px) { .ingreso-columna { zoom: 0.7; } }

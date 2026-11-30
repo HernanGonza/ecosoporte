@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getRouteApi, Link, useRouter } from '@tanstack/react-router';
+import { Eye, EyeOff } from 'lucide-react';
+import { getRouteApi, useRouter } from '@tanstack/react-router';
 import { EMAIL_CONTACTO, NOMBRE_SISTEMA } from '@eco/shared/marca';
 import { ETIQUETA_ROL, type Rol } from '@eco/shared/dominio';
 import type { Login as DatosLogin, UsuarioActual } from '@eco/shared/schemas';
@@ -34,6 +35,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [altcha, setAltcha] = useState('');
   const [intento, setIntento] = useState(0);
+  const [ver, setVer] = useState(false);
 
   const ingresar = useMutation({
     mutationFn: (cuerpo: DatosLogin) => api<UsuarioActual>('/api/auth/login', { metodo: 'POST', cuerpo }),
@@ -60,7 +62,7 @@ export function Login() {
   };
 
   return (
-    <Marco titulo="Mesa de soporte técnico">
+    <Marco titulo="Ingresar" bajada="Con tu cuenta del Ministerio.">
       <div className="flex flex-col gap-4">
         {error && <Alerta>{MENSAJES_ERROR[error] ?? 'No se pudo completar el ingreso. Intente nuevamente.'}</Alerta>}
         <a
@@ -68,14 +70,14 @@ export function Login() {
           aria-disabled={!config}
           className={estilosBoton({ tamano: 'lg' })}
         >
-          Ingresar con el Portal del Ministerio
+          Ingresar con ECOportal
         </a>
         <div className="flex items-center gap-3 text-xs text-suave">
           <span className="h-px flex-1 bg-borde" />
-          o con su correo y contraseña
+          o con tu correo y contraseña
           <span className="h-px flex-1 bg-borde" />
         </div>
-        <form onSubmit={enviar} className="flex flex-col gap-3">
+        <form onSubmit={enviar} className="flex flex-col gap-4">
           <Campo etiqueta="Correo electrónico">
             {(p) => (
               <input {...p} className="entrada" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -83,7 +85,12 @@ export function Login() {
           </Campo>
           <Campo etiqueta="Contraseña">
             {(p) => (
-              <input {...p} className="entrada" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <div className="relative">
+                <input {...p} className="entrada w-full pr-11!" type={ver ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" onClick={() => setVer(!ver)} aria-label={ver ? 'Ocultar lo escrito' : 'Ver lo escrito'} className="absolute top-1/2 right-3 -translate-y-1/2 text-suave hover:text-texto">
+                  {ver ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+                </button>
+              </div>
             )}
           </Campo>
           <Suspense fallback={<div className="esqueleto h-14" />}>
@@ -94,14 +101,11 @@ export function Login() {
               {ingresar.error instanceof ErrorApiCliente ? ingresar.error.message : 'No se pudo ingresar.'}
             </Alerta>
           )}
-          <Boton type="submit" variante="secundario" ocupado={ingresar.isPending} disabled={!altcha}>
+          <Boton type="submit" variante="secundario" tamano="lg" ocupado={ingresar.isPending} disabled={!altcha}>
             Ingresar
           </Boton>
           {!altcha && <p className="text-center text-xs text-suave">Complete la verificación para ingresar.</p>}
         </form>
-        <Link to="/recuperar" className="text-center text-sm text-enlace underline">
-          Olvidé mi contraseña
-        </Link>
         {config?.modoDev && (
           <section aria-label="Accesos de desarrollo" className="rounded-md border border-dashed border-borde-fuerte p-3">
             <p className="mb-2 text-center text-xs font-semibold text-suave">Modo desarrollo</p>

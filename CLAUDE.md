@@ -5,6 +5,7 @@ Ticketera del Ministerio de Ecología y RNR. Especificación: `docs/SPEC.md`. Co
 
 ## Comandos (Node 22+, solo npm)
 - `npm install && npm run dev` → Postgres embebido (5433) + migraciones + seed + API (3000) + worker + web (5173)
+- `npm run dev:portal` → igual, en 5175/3010 y aceptando el ingreso desde el EcoPortal local (localhost:5273)
 - `npm test` (unit + integración) · `npm run test:unit` · `npx vitest run --project integracion <ruta>`
 - `npm run e2e` (stack aislado: `.data-e2e`, puertos 5435/3101/5174)
 - `npm run typecheck` · `npm run lint` · `npm run build`

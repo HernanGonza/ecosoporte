@@ -1,6 +1,6 @@
 /** Claves y opciones de TanStack Query compartidas por todas las pantallas. */
 import { MutationCache, QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from './mensajes';
 import type {
   Catalogo,
   Estadisticas,

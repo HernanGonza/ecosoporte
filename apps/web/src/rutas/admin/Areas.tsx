@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '../../lib/mensajes';
 import type { Area } from '@eco/shared/schemas';
 import { Boton, Campo, Encabezado, ErrorVista, Esqueletos, EstadoVacio } from '../../componentes/ui/basicos';
 import { Dialogo } from '../../componentes/ui/flotantes';

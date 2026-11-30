@@ -1,3 +1,4 @@
+import { confirmar } from '../../lib/mensajes';
 import { useState } from 'react';
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -83,8 +84,16 @@ export function Categorias() {
                 padre={lista.find((p) => p.id === c.padreId)?.nombre}
                 editar={() => setEditando(c)}
                 alternar={() => {
-                  if (!c.activa || window.confirm(`¿Desactivar la categoría «${c.nombre}»? Dejará de ofrecerse para nuevos pedidos.`))
-                    activar.mutate({ ...c, activa: !c.activa });
+                  void (
+                    c.activa
+                      ? confirmar({
+                          titulo: `¿Desactivar la categoría «${c.nombre}»?`,
+                          texto: 'Dejará de ofrecerse para nuevos pedidos.',
+                          confirmar: 'Sí, desactivar',
+                          peligro: true,
+                        })
+                      : Promise.resolve(true)
+                  ).then((si) => si && activar.mutate({ ...c, activa: !c.activa }));
                 }}
               />
             ))}

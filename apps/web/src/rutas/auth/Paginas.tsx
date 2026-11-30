@@ -13,13 +13,13 @@ export function NoHabilitado() {
   const portal = useQuery(qAuthConfig).data?.portalUrl;
   return (
     <Marco titulo="Su usuario no está habilitado">
-      <div className="flex flex-col gap-4 text-center text-sm">
+      <div className="flex flex-col gap-4 text-sm">
         <p>
-          Su cuenta no figura como activa en el sistema de Personal del Ministerio, por lo que no puede ingresar a{' '}
+          Tu cuenta no figura como activa en el sistema de Personal del Ministerio, por lo que no podés ingresar a{' '}
           {NOMBRE_SISTEMA}.
         </p>
         <p>
-          Comuníquese con{' '}
+          Comunicate con{' '}
           <a href={`mailto:${EMAIL_CONTACTO}`} className="font-semibold wrap-anywhere text-enlace underline">
             {EMAIL_CONTACTO.split('@')[0]}@
             <wbr />
@@ -28,11 +28,11 @@ export function NoHabilitado() {
           .
         </p>
         {portal && (
-          <a href={portal} className={estilosBoton()}>
+          <a href={portal} className={estilosBoton({ tamano: 'lg' })}>
             Volver al Portal
           </a>
         )}
-        <Link to="/login" className="text-enlace underline">
+        <Link to="/login" className="text-center text-enlace underline">
           Ingresar con otra cuenta
         </Link>
       </div>
@@ -85,7 +85,7 @@ export function Restablecer() {
               {guardar.error instanceof ErrorApiCliente ? guardar.error.message : 'No se pudo guardar.'}
             </Alerta>
           )}
-          <Boton type="submit" ocupado={guardar.isPending}>
+          <Boton type="submit" tamano="lg" ocupado={guardar.isPending}>
             Guardar contraseña
           </Boton>
         </form>

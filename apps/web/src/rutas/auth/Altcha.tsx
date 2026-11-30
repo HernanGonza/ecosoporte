@@ -53,6 +53,7 @@ export function Altcha({ alVerificar, intento }: { alVerificar: (v: string) => v
       strings: TEXTOS,
       auto: 'onfocus',
       hidelogo: 'true',
+      hidefooter: 'true',
     };
     for (const [k, v] of Object.entries(atributos)) w.setAttribute(k, v);
     const alCambiar = (e: Event) => {

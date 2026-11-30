@@ -83,7 +83,7 @@ En local no hace falta `.env`. Para desplegar, copie `.env.example`, que explica
 | `APP_URL` | Dirección con la que se abre el sistema | Obligatoria |
 | `POSTGRES_PASSWORD` / `DATABASE_URL` | Base de datos | Obligatoria |
 | `SESSION_SECRET`, `ALTCHA_HMAC_KEY` | Firma de sesiones y captcha (32+ caracteres) | Docker las genera si faltan |
-| `PORTAL_URL`, `PORTAL_LOGOUT_URL` | A dónde van «Ingresar con el Portal» y el cierre de sesión | Obligatoria |
+| `PORTAL_URL`, `PORTAL_LOGOUT_URL` | A dónde va «Ingresar con el Portal»; al cerrar sesión se vuelve a `/login` salvo `PORTAL_LOGOUT_URL` | Obligatoria |
 | `PORTAL_JWT_ALG`, `PORTAL_JWT_SECRET`, `PORTAL_JWT_PUBLIC_KEY`, `PORTAL_JWT_JWKS_URL`, `PORTAL_JWT_ISSUER`, `PORTAL_JWT_AUDIENCE` | Validación del token del portal | Según el portal |
 | `PORTAL_API_KEY` | Consulta de existencia de usuarios | Según el portal |
 | `PERSONAL_DATABASE_URL` | Base de Personal (solo lectura) | Recomendada |

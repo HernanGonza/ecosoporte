@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileText, Paperclip, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '../lib/mensajes';
 import type { Adjunto } from '@eco/shared/schemas';
 import { api } from '../lib/api';
 import { archivosPegados, esImagen, formatearBytes, separarPorTamano } from '../lib/adjuntos';

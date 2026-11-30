@@ -2,7 +2,7 @@ import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { Download, Image as IconoImagen, Table2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '../../lib/mensajes';
 import { formatearDuracion, formatearFecha } from '@eco/shared/dominio';
 import { SALAS } from '@eco/shared/realtime';
 import type { Estadisticas } from '@eco/shared/schemas';

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { ArrowLeft, Eye, Paperclip, Star } from 'lucide-react';
-import { toast } from 'sonner';
+import { confirmar, pedirTexto, toast } from '../../lib/mensajes';
 import {
   esStaff,
   estadoAlReabrir,
@@ -18,7 +18,6 @@ import { BarraSla } from '../../componentes/BarraSla';
 import { Avatar, InsigniaEstado, InsigniaPrioridad } from '../../componentes/insignias';
 import { Texto } from '../../componentes/Texto';
 import { Boton, Campo, ErrorVista, Esqueletos, estilosBoton } from '../../componentes/ui/basicos';
-import { Dialogo } from '../../componentes/ui/flotantes';
 import { cambiarEstado } from '../../lib/acciones';
 import { useAlmacen } from '../../lib/almacen';
 import { api } from '../../lib/api';
@@ -129,7 +128,7 @@ function Detalle({ ticket: t }: { ticket: TicketDetalle }) {
           <span className="text-sm text-suave">{t.codigo}</span>
           <Presentes ticketId={t.id} yo={usuario.id} />
         </div>
-        <h1 className="mt-1 break-words">{t.titulo}</h1>
+        <h1 className="mt-1 text-2xl break-words">{t.titulo}</h1>
       </header>
       {staff ? (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -184,8 +183,6 @@ function Presentes({ ticketId, yo }: { ticketId: string; yo: string }) {
 function Acciones({ ticket: t }: { ticket: TicketDetalle }) {
   const qc = useQueryClient();
   const usuario = useUsuario();
-  const [dialogo, setDialogo] = useState<'reabrir' | 'cancelar' | null>(null);
-  const [motivo, setMotivo] = useState('');
   const ctx = {
     rol: usuario.rol,
     esSolicitante: t.solicitante.id === usuario.id,
@@ -197,26 +194,35 @@ function Acciones({ ticket: t }: { ticket: TicketDetalle }) {
   const puedeCerrar = !esStaff(usuario) && puedeTransicionar(t.estado, 'cerrado', ctx);
   if (!puedeReabrir && !puedeCancelar && !puedeCerrar) return null;
 
-  const reabrir = () => {
-    setDialogo(null);
-    void mutarTicket<TicketDetalle>(qc, {
+  const reabrir = async () => {
+    const motivo = await pedirTexto({ titulo: 'Reabrir el pedido', etiqueta: 'Motivo (opcional)', confirmar: 'Reabrir pedido' });
+    if (motivo === null) return;
+    const r = await mutarTicket<TicketDetalle>(qc, {
       id: t.id,
       parche: { estado: destino, resueltoAt: null },
       enviar: (version) =>
         api(`/api/tickets/${t.id}/reabrir`, { metodo: 'POST', cuerpo: { version, motivo: motivo.trim() || undefined } }),
-    }).then((r) => {
-      if (!r) return;
-      setMotivo('');
-      toast.success('El pedido se reabrió.');
-      void qc.invalidateQueries({ queryKey: claves.mensajes(t.id) });
-      void qc.invalidateQueries({ queryKey: claves.eventos(t.id) });
     });
+    if (!r) return;
+    toast.success('El pedido se reabrió.');
+    void qc.invalidateQueries({ queryKey: claves.mensajes(t.id) });
+    void qc.invalidateQueries({ queryKey: claves.eventos(t.id) });
+  };
+
+  const cancelar = async () => {
+    const si = await confirmar({
+      titulo: 'Cancelar el pedido',
+      texto: 'Esta acción no se puede deshacer.',
+      confirmar: 'Sí, cancelar',
+      peligro: true,
+    });
+    if (si) void cambiarEstado(qc, t, 'cancelado', usuario);
   };
 
   return (
     <div className="flex flex-wrap gap-2">
       {puedeReabrir && (
-        <Boton variante="secundario" onClick={() => setDialogo('reabrir')}>
+        <Boton variante="secundario" onClick={() => void reabrir()}>
           Reabrir
         </Boton>
       )}
@@ -226,42 +232,10 @@ function Acciones({ ticket: t }: { ticket: TicketDetalle }) {
         </Boton>
       )}
       {puedeCancelar && (
-        <Boton variante="fantasma" className="text-peligro" onClick={() => setDialogo('cancelar')}>
+        <Boton variante="fantasma" className="text-peligro" onClick={() => void cancelar()}>
           Cancelar pedido
         </Boton>
       )}
-      <Dialogo abierto={dialogo === 'reabrir'} cerrar={() => setDialogo(null)} titulo="Reabrir el pedido">
-        <Campo etiqueta="Motivo (opcional)">
-          {(p) => <textarea {...p} rows={3} maxLength={2000} className="entrada" value={motivo} onChange={(e) => setMotivo(e.target.value)} />}
-        </Campo>
-        <div className="mt-4 flex justify-end gap-2">
-          <Boton variante="secundario" onClick={() => setDialogo(null)}>
-            Volver
-          </Boton>
-          <Boton onClick={reabrir}>Reabrir pedido</Boton>
-        </div>
-      </Dialogo>
-      <Dialogo
-        abierto={dialogo === 'cancelar'}
-        cerrar={() => setDialogo(null)}
-        titulo="Cancelar el pedido"
-        descripcion="Esta acción no se puede deshacer."
-      >
-        <div className="flex justify-end gap-2">
-          <Boton variante="secundario" onClick={() => setDialogo(null)}>
-            Volver
-          </Boton>
-          <Boton
-            variante="peligro"
-            onClick={() => {
-              setDialogo(null);
-              void cambiarEstado(qc, t, 'cancelado', usuario);
-            }}
-          >
-            Sí, cancelar
-          </Boton>
-        </div>
-      </Dialogo>
     </div>
   );
 }

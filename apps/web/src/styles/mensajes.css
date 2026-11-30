@@ -1,0 +1,17 @@
+/* SweetAlert2 con la marca: mismo aspecto en todos los sistemas Eco. */
+.swal2-container { z-index: 100 !important; font-family: inherit; }
+.swal2-popup.eco-swal { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde); border-radius: 1.75rem; box-shadow: var(--sombra-alta); padding: 1.75rem 1.5rem 1.5rem; }
+.eco-swal .swal2-title { font-weight: 700; font-size: 1.3rem; color: var(--texto); }
+.eco-swal .swal2-html-container { color: var(--texto-suave); font-size: 0.95rem; }
+.eco-swal .swal2-input-label { font-size: 0.875rem; font-weight: 600; justify-content: flex-start; margin-inline: 2em; }
+.eco-swal .swal2-textarea { background: var(--fondo); color: var(--texto); border: 1px solid var(--borde-fuerte); border-radius: 1.25rem; box-shadow: none; font-size: 0.9375rem; }
+.swal2-popup .swal2-actions { gap: 0.6rem; }
+.swal2-popup .swal2-actions button { border: 0; cursor: pointer; font: inherit; font-weight: 600; border-radius: 999px; padding: 0.6rem 1.3rem; }
+.swal2-popup .swal2-actions button:hover { filter: brightness(1.08); }
+.swal2-popup .swal2-confirm { background: var(--primario); color: var(--primario-texto); }
+.swal2-popup .swal2-confirm.eco-peligro { background: var(--peligro); color: var(--peligro-texto); }
+.swal2-popup .swal2-cancel { background: var(--primario-suave); color: var(--primario-sobre-suave); }
+.swal2-popup.eco-toast { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde); border-radius: 1.75rem; box-shadow: var(--sombra-alta); padding: 0.6rem 1rem; }
+.eco-toast .swal2-title { font-size: 0.92rem; font-weight: 600; margin-inline: 0.5rem; color: var(--texto); }
+.eco-toast .swal2-html-container { font-size: 0.85rem; color: var(--texto-suave); }
+.eco-toast .swal2-timer-progress-bar { background: var(--primario); }

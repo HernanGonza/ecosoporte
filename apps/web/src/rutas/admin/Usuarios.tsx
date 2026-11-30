@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { alerta, toast } from '../../lib/mensajes';
 import { ETIQUETA_ROL, ROLES, formatearFechaHora, type Rol } from '@eco/shared/dominio';
 import type { Usuario } from '@eco/shared/schemas';
 import { Boton, Campo, Encabezado, ErrorVista, Esqueletos, EstadoVacio, Paginador } from '../../componentes/ui/basicos';
@@ -122,7 +122,6 @@ function Editor({ usuario, cerrar }: { usuario: Usuario | null; cerrar: () => vo
     activo: usuario?.activo ?? true,
     password: '',
   });
-  const [error, setError] = useState<string>();
   const poner = (c: Partial<typeof f>) => setF((v) => ({ ...v, ...c }));
   const guardar = useMutation({
     mutationFn: () => {
@@ -149,8 +148,8 @@ function Editor({ usuario, cerrar }: { usuario: Usuario | null; cerrar: () => vo
           : f.password && f.password.length < 10
             ? 'La contraseña debe tener al menos 10 caracteres.'
             : undefined;
-    setError(fallo);
-    if (!fallo) guardar.mutate();
+    if (fallo) void alerta(fallo);
+    else guardar.mutate();
   };
   return (
     <Dialogo
@@ -202,11 +201,6 @@ function Editor({ usuario, cerrar }: { usuario: Usuario | null; cerrar: () => vo
             <input type="checkbox" className="size-5 accent-primario" checked={f.activo} onChange={(e) => poner({ activo: e.target.checked })} />
             Usuario activo
           </label>
-        )}
-        {error && (
-          <p role="alert" className="text-sm text-peligro">
-            {error}
-          </p>
         )}
         <div className="flex justify-end gap-2">
           <Boton variante="secundario" onClick={cerrar}>

@@ -38,7 +38,7 @@ export function Recuperar() {
             )}
           </Campo>
           <Altcha alVerificar={setAltcha} intento={intento} />
-          <Boton type="submit" ocupado={enviar.isPending} disabled={!altcha}>
+          <Boton type="submit" tamano="lg" ocupado={enviar.isPending} disabled={!altcha}>
             Enviar enlace
           </Boton>
         </form>

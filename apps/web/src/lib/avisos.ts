@@ -33,7 +33,7 @@ export async function pedirPermisoNotificaciones(): Promise<boolean> {
 export function notificarNavegador(titulo: string, cuerpo: string, ruta: string) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
-    const n = new Notification(titulo, { body: cuerpo, tag: ruta, icon: '/favicon.svg' });
+    const n = new Notification(titulo, { body: cuerpo, tag: ruta, icon: '/marca/flor.svg' });
     n.onclick = () => {
       window.focus();
       window.location.assign(ruta);

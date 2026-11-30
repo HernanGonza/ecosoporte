@@ -1,6 +1,6 @@
 /** Mutaciones optimistas de tickets: en cola por ticket, con control de versión y reversión. */
 import type { QueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from './mensajes';
 import type { TicketDetalle, TicketResumen } from '@eco/shared/schemas';
 import { ErrorApiCliente } from './api';
 import {

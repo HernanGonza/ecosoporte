@@ -1,4 +1,5 @@
 /** Estructura de la aplicación autenticada: cabecera, menú lateral y conexión en vivo. */
+import { Pie } from '../../componentes/Pie';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
@@ -18,11 +19,13 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '../../lib/mensajes';
 import { SALAS } from '@eco/shared/realtime';
 import { NOMBRE_SISTEMA } from '@eco/shared/marca';
 import { esAdmin, esStaff, type UsuarioSesion } from '@eco/shared/dominio';
 import { Firma, NombreSistema } from '../../componentes/Firma';
+import { FlorLapacho } from '../../componentes/FlorLapacho';
+import { SelectorTema } from '../../componentes/SelectorTema';
 import { Contador } from '../../componentes/insignias';
 import { Boton, estilosBoton } from '../../componentes/ui/basicos';
 import { Cajon } from '../../componentes/ui/flotantes';
@@ -32,7 +35,7 @@ import { cn } from '../../lib/cn';
 import { qNoLeidos } from '../../lib/consultas';
 import { useCatalogo, useSala, useUsuario } from '../../lib/hooks';
 import { cambiarPreferencias, preferencias } from '../../lib/preferencias';
-import { Campana, Conexion, MenuUsuario, NoLeidosGlobal, SelectorTema } from './Cabecera';
+import { Campana, Conexion, MenuUsuario, NoLeidosGlobal } from './Cabecera';
 
 interface Item {
   to: '/mis-pedidos' | '/nuevo' | '/kanban' | '/lista' | '/tablero' | '/admin/categorias' | '/admin/usuarios' | '/admin/areas' | '/admin/configuracion' | '/admin/colas';
@@ -83,7 +86,7 @@ function Navegacion({ usuario, colapsado, alElegir }: { usuario: UsuarioSesion; 
                   onClick={alElegir}
                   title={colapsado ? texto : undefined}
                   className={cn(
-                    'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-texto hover:bg-superficie-2',
+                    'flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-texto hover:bg-superficie-2',
                     colapsado && 'justify-center px-0',
                   )}
                   activeProps={{ className: 'bg-primario-suave !text-primario-sobre-suave font-bold' }}
@@ -122,7 +125,7 @@ function NavegacionEmpleado({ abajo }: { abajo?: boolean }) {
           key={to}
           to={to}
           className={cn(
-            'flex items-center rounded-md font-semibold text-suave hover:bg-superficie-2',
+            'flex items-center rounded-full font-semibold text-suave hover:bg-superficie-2',
             abajo ? 'flex-1 flex-col gap-0.5 rounded-none py-2 text-xs' : 'gap-2 px-3 py-2 text-sm',
           )}
           activeProps={{ className: 'bg-primario-suave !text-primario-sobre-suave' }}
@@ -194,15 +197,14 @@ export function Armazon() {
       >
         Saltar al contenido
       </a>
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-borde bg-superficie px-3 md:gap-4 md:px-4">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-borde bg-fondo px-3 md:gap-4 md:px-4">
         {staff && (
           <Boton variante="fantasma" tamano="icono" className="md:hidden" aria-label="Abrir menú" onClick={() => setCajon(true)}>
             <IconoMenu aria-hidden className="size-5" />
           </Boton>
         )}
-        <Firma compacta className="max-sm:hidden" />
-        <span aria-hidden className="h-8 w-px bg-borde-fuerte max-sm:hidden" />
-        <Link to="/" className="rounded-md text-xl">
+        <Link to="/" className="flex items-center gap-2.5 rounded-xl text-2xl">
+          <FlorLapacho className="size-9" />
           <NombreSistema />
           <span className="sr-only">: ir al inicio</span>
         </Link>
@@ -224,7 +226,7 @@ export function Armazon() {
         {staff && (
           <aside
             className={cn(
-              'sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col justify-between gap-4 overflow-y-auto border-r border-borde bg-superficie p-2 md:flex',
+              'sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col justify-between gap-4 overflow-y-auto border-r border-borde bg-fondo p-2 md:flex',
               colapsado ? 'w-16' : 'w-48',
             )}
           >
@@ -240,9 +242,12 @@ export function Armazon() {
             </button>
           </aside>
         )}
-        <main id="contenido" tabIndex={-1} className={cn('min-w-0 flex-1 p-3 outline-none md:p-6', !staff && 'pb-24 md:pb-6')}>
-          <Outlet />
-        </main>
+        <div className={cn('flex min-w-0 flex-1 flex-col', !staff && 'pb-16 md:pb-0')}>
+          <main id="contenido" tabIndex={-1} className={cn('min-w-0 flex-1 p-3 outline-none md:p-6', !staff && 'pb-8 md:pb-6')}>
+            <Outlet />
+          </main>
+          <Pie />
+        </div>
       </div>
     </div>
   );

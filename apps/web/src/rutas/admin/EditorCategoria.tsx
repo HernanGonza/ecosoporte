@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { alerta, toast } from '../../lib/mensajes';
 import { ETIQUETA_PRIORIDAD, PRIORIDADES, formatearDuracion, type Prioridad } from '@eco/shared/dominio';
 import type { Catalogo, Categoria, GuardarCategoria } from '@eco/shared/schemas';
 import { CamposExtra } from '../../componentes/CamposExtra';
@@ -42,6 +42,9 @@ export function EditorCategoria({ categoria, catalogo, cerrar }: { categoria: Ca
     (categoria?.campos ?? []).map((c) => ({ ...c, opcionesTexto: c.opciones?.join('\n') ?? '', uid: uid(), guardado: true })),
   );
   const [errores, setErrores] = useState<string[]>([]);
+  useEffect(() => {
+    if (errores.length) void alerta(errores.join(' · '));
+  }, [errores]);
   const poner = (c: Partial<typeof f>) => setF((v) => ({ ...v, ...c }));
   const campo = (i: number, c: Partial<CampoEditable>) => setCampos((l) => l.map((x, j) => (j === i ? { ...x, ...c } : x)));
   const mover = (i: number, d: -1 | 1) =>
@@ -226,13 +229,6 @@ export function EditorCategoria({ categoria, catalogo, cerrar }: { categoria: Ca
             </div>
           </section>
         </div>
-        {errores.length > 0 && (
-          <ul role="alert" className="list-disc rounded-md bg-peligro-suave p-3 pl-6 text-sm text-peligro-sobre-suave">
-            {errores.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
-        )}
         <div className="flex justify-end gap-2">
           <Boton variante="secundario" onClick={cerrar}>
             Cancelar
