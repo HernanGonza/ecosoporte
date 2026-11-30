@@ -14,7 +14,12 @@ export async function resolverIngreso(
   db: Ejecutor,
   personal: PersonalProvider,
   email: string,
-  opciones: { tolerarFallo?: boolean; alFallar?: (e: unknown) => void } = {},
+  opciones: {
+    tolerarFallo?: boolean;
+    alFallar?: (e: unknown) => void;
+    /** Pase de ingreso de EcoPortal, que ya validó al empleado: si no figura aquí, se lo da de alta. */
+    altaPortal?: { nombre: string };
+  } = {},
 ): Promise<string | null> {
   let empleado = null;
   try {
@@ -30,7 +35,11 @@ export async function resolverIngreso(
       areaNombre: empleado.area_nombre,
       activo: empleado.activo,
     });
-  const u = await buscarUsuarioPorEmail(db, email);
+  let u = await buscarUsuarioPorEmail(db, email);
+  if (!u && !empleado && opciones.altaPortal) {
+    await sincronizarUsuarioPersonal(db, { email, nombre: opciones.altaPortal.nombre, areaNombre: null, activo: true });
+    u = await buscarUsuarioPorEmail(db, email);
+  }
   return u?.activo ? u.id : null;
 }
 

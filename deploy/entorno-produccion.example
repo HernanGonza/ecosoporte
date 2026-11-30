@@ -1,0 +1,15 @@
+# Agregar o reemplazar en ticketera/.env en la VM de producción. El resto viene de .env.example.
+APP_URL=https://ecosoporte.ecologia.misiones.gob.ar
+COOKIE_SECURE=true
+HSTS=max-age=31536000
+# Red proxy_frontend de Docker, desde donde llega el Caddy central.
+CADDY_TRUSTED_PROXIES=172.16.0.0/12
+
+# Ingreso único (EcoPortal)
+PORTAL_URL=https://ecoportal.ecologia.misiones.gob.ar
+PORTAL_JWT_ALG=RS256
+PORTAL_JWT_JWKS_URL=https://ecoportal.ecologia.misiones.gob.ar/.well-known/jwks.json
+PORTAL_JWT_ISSUER=https://ecoportal.ecologia.misiones.gob.ar
+PORTAL_JWT_AUDIENCE=ecosoporte
+PORTAL_JWT_SECRET=
+PORTAL_API_KEY=

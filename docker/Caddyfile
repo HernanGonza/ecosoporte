@@ -86,7 +86,7 @@
 
 		# Solo /auth/portal es de la API: /login, /recuperar, etc. son rutas de la web.
 		# /socket.io incluye la conexión WebSocket.
-		@api path /api /api/* /auth/portal /auth/portal/* /socket.io /socket.io/*
+		@api path /api /api/* /auth/portal /auth/portal/* /sso/acceso /socket.io /socket.io/*
 		handle @api {
 			# El tamaño por archivo lo valida la API (configurable hasta 50 MB); esto deja margen al multipart.
 			request_body {

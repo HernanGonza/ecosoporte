@@ -27,6 +27,77 @@ const rechazado = async (token: string) => {
   expect(c.cookies.size).toBe(0);
 };
 
+describe('pases de EcoPortal', () => {
+  const emisor = 'https://ecoportal.ecologia.misiones.gob.ar';
+  const montarPortal = async () => {
+    const { publicKey, privateKey } = await generateKeyPair('RS256', { extractable: true });
+    const app = await e.crear({
+      PORTAL_JWT_ALG: 'RS256',
+      PORTAL_JWT_PUBLIC_KEY: (await exportSPKI(publicKey)).replace(/\n/g, '\\n'),
+      PORTAL_JWT_ISSUER: emisor,
+      PORTAL_JWT_AUDIENCE: 'ecosoporte',
+    });
+    const pase = (claims: Record<string, unknown>, vida = 60) => {
+      const ahora = Math.floor(Date.now() / 1000);
+      return new SignJWT({ use: 'login', name: 'Alta Portal', aud: 'ecosoporte', jti: crypto.randomUUID(), ...claims })
+        .setProtectedHeader({ alg: 'RS256' })
+        .setIssuer(emisor)
+        .setIssuedAt(ahora)
+        .setExpirationTime(ahora + vida)
+        .sign(privateKey);
+    };
+    const ingresar = async (token: string) =>
+      (await app.inject({ method: 'POST', url: '/auth/portal', payload: { token } })).headers.location;
+    const consultar = (token: string) =>
+      app.inject({ url: '/sso/acceso', headers: { authorization: `Bearer ${token}` } });
+    return { pase, ingresar, consultar };
+  };
+
+  it('da de alta a quien no figura y aplica el rol de Personal', async () => {
+    const p = await montarPortal();
+    const email = correo('alta-portal');
+    expect(await p.ingresar(await p.pase({ email }))).toBe('/');
+    expect(await buscarUsuarioPorEmail(e.db, email)).toMatchObject({ nombre: 'Alta Portal', rol: 'solicitante' });
+    expect(await p.ingresar(await p.pase({ email, rol: 'tecnico' }))).toBe('/');
+    expect((await buscarUsuarioPorEmail(e.db, email))?.rol).toBe('tecnico');
+    // Sin rol, o con uno desconocido, se conserva el local.
+    expect(await p.ingresar(await p.pase({ email, rol: 'jefe' }))).toBe('/');
+    expect((await buscarUsuarioPorEmail(e.db, email))?.rol).toBe('tecnico');
+  });
+
+  it('solo ingresa con use=login, aud propio, un solo uso y vida corta', async () => {
+    const p = await montarPortal();
+    const email = correo('solicitante');
+    const no = '/login?error=token_invalido';
+    expect(await p.ingresar(await p.pase({ email, use: 'acceso' }))).toBe(no);
+    expect(await p.ingresar(await p.pase({ email, use: 'otro' }))).toBe(no);
+    expect(await p.ingresar(await p.pase({ email, aud: 'wiki' }))).toBe(no);
+    expect(await p.ingresar(await p.pase({ email, aud: ['ecosoporte', 'wiki'] }))).toBe(no);
+    expect(await p.ingresar(await p.pase({ email, jti: undefined }))).toBe(no);
+    expect(await p.ingresar(await p.pase({ email }, 600))).toBe(no);
+    const unico = await p.pase({ email });
+    expect(await p.ingresar(unico)).toBe('/');
+    expect(await p.ingresar(unico)).toBe(no);
+  });
+
+  it('/sso/acceso informa acceso y rol solo con un pase de consulta', async () => {
+    const p = await montarPortal();
+    const email = correo('tecnico');
+    const r = await p.consultar(await p.pase({ email, use: 'acceso' }));
+    expect(r.json()).toEqual({ acceso: true, rol: 'tecnico' });
+    expect(r.headers['cache-control']).toBe('no-store');
+    expect((await p.consultar(await p.pase({ email }))).statusCode).toBe(401);
+    expect((await p.consultar('basura')).statusCode).toBe(401);
+    expect((await e.app.inject({ url: '/sso/acceso' })).statusCode).toBe(401);
+    const u = await buscarUsuarioPorEmail(e.db, correo('solicitante'));
+    await actualizarUsuario(e.db, u!.id, { activo: false });
+    const b = await p.consultar(await p.pase({ email: u!.email, use: 'acceso' }));
+    expect(b.json()).toEqual({ acceso: false });
+    expect(await p.ingresar(await p.pase({ email: u!.email }))).toBe('/no-habilitado');
+    await actualizarUsuario(e.db, u!.id, { activo: true });
+  });
+});
+
 describe('ingreso por el portal', () => {
   it('con un token válido abre la sesión y redirige sin el token', async () => {
     const t = await e.token({ email: 'SOLICITANTE@Ecologia.Misiones.gob.ar', extra: 1 });

@@ -9,6 +9,7 @@ const api = `http://127.0.0.1:${process.env.API_PORT ?? 3000}`;
 const proxy = {
   '/api': api,
   '/auth': api,
+  '/sso': api,
   '/dev': api,
   '/socket.io': { target: api, ws: true },
 };

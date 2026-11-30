@@ -21,6 +21,7 @@ Roles: P público · A autenticado · S staff (técnico/admin) · AD admin.
 | POST `/api/auth/refresh` | P (cookie) | → `zUsuarioSesion` | backend |
 | POST `/api/auth/logout` | P | → `{ redirigirA }` | backend |
 | GET `/api/auth/yo` | A | → `zUsuarioSesion` | backend |
+| GET `/sso/acceso` | Bearer `use=acceso` | EcoPortal → `zAccesoSso`; pase inválido 401 | backend |
 | GET `/api/sso/usuario-existe?email` | `X-Portal-Key` | → `zUsuarioExiste` | backend |
 | GET `/api/catalogo` | A | → `zCatalogo` (categorías inactivas solo admin) | backend |
 | GET `/api/tickets` | A | `zFiltroTickets` → `zPaginaTickets` | backend |

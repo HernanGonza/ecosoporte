@@ -24,6 +24,7 @@ const MATRIZ: Record<string, Nivel> = {
   'POST /api/auth/logout': 'P',
   'GET /api/auth/yo': 'A',
   'GET /api/sso/usuario-existe': 'K',
+  'GET /sso/acceso': 'K',
   'GET /api/catalogo': 'A',
   'GET /api/tickets': 'A',
   'POST /api/tickets': 'A',

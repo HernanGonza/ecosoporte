@@ -100,9 +100,6 @@ services:
       context: .
       dockerfile: docker/proxy.Dockerfile
     restart: unless-stopped
-    # Publicado solo en localhost: lo alcanza el proxy interno (despliegue/proxy).
-    ports:
-      - '127.0.0.1:${APP_PORT:-8081}:80'
     environment:
       HSTS: ${HSTS:-}
       CADDY_TRUSTED_PROXIES: ${CADDY_TRUSTED_PROXIES:-127.0.0.1/32}
@@ -114,7 +111,11 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-    networks: [web]
+    networks:
+      web: {}
+      proxy_frontend:
+        aliases:
+          - ecosoporte
     logging: *registro
 
   # Estadísticas avanzadas (opcional):  docker compose --profile stats up -d
@@ -144,6 +145,9 @@ networks:
     internal: true
   # Proxy ↔ API, y salida a Internet (correo, portal, base de Personal).
   web:
+  proxy_frontend:
+    external: true
+    name: proxy_frontend
 
 volumes:
   pgdata:

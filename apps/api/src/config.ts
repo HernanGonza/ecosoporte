@@ -88,6 +88,11 @@ export function cargarConfig(env: Record<string, string | undefined> = process.e
     if (e.PORTAL_API_KEY && e.PORTAL_API_KEY.length < 24) faltan.push('PORTAL_API_KEY');
     if (e.PORTAL_JWT_ALG === 'HS256' && e.PORTAL_JWT_SECRET && e.PORTAL_JWT_SECRET.length < 32)
       faltan.push('PORTAL_JWT_SECRET');
+    // Con la clave del portal compartida entre sistemas, sin `aud` valdría el pase emitido para otro.
+    if (e.PORTAL_JWT_ALG === 'RS256' && (e.PORTAL_JWT_JWKS_URL || e.PORTAL_JWT_PUBLIC_KEY)) {
+      if (!e.PORTAL_JWT_AUDIENCE) faltan.push('PORTAL_JWT_AUDIENCE');
+      if (e.PORTAL_JWT_JWKS_URL && !e.PORTAL_JWT_JWKS_URL.startsWith('https://')) faltan.push('PORTAL_JWT_JWKS_URL (https)');
+    }
     if (faltan.length)
       throw new Error(`Configuración insegura: defina valores largos y aleatorios para ${faltan.join(', ')}`);
   }

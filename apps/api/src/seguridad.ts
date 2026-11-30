@@ -21,7 +21,7 @@ export function aplicarSeguridad(app: FastifyInstance) {
     // Swagger UI define su propia política.
     if (!ruta.startsWith('/api/docs') && !ruta.startsWith('/dev/'))
       reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
-    if (ruta.startsWith('/api/') || ruta.startsWith('/auth/')) reply.header('cache-control', 'no-store');
+    if (['/api/', '/auth/', '/sso/'].some((p) => ruta.startsWith(p))) reply.header('cache-control', 'no-store');
 
     // Sin `Origin` (servidor a servidor) no hay riesgo: los navegadores lo envían en toda mutación cruzada.
     const origen = req.headers.origin;

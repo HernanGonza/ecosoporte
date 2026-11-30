@@ -37,3 +37,4 @@ export const zPasswordNueva = z
 export const zRestablecer = z.object({ token: z.string().min(20).max(200), password: zPasswordNueva });
 
 export const zUsuarioExiste = z.object({ existe: z.boolean(), rol: zRol.optional() });
+export const zAccesoSso = z.object({ acceso: z.boolean(), rol: zRol.optional() });

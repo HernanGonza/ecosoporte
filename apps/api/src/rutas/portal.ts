@@ -3,14 +3,15 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { zEmail, zError, zPortalBody, zUsuarioExiste, type CodigoError } from '@eco/shared/schemas';
+import type { Rol } from '@eco/shared/dominio';
+import { zAccesoSso, zEmail, zError, zPortalBody, zUsuarioExiste, type CodigoError } from '@eco/shared/schemas';
 import { registrarAcceso, resolverIngreso } from '../auth/ingreso';
 import { crearLimitador } from '../auth/limites';
 import type { PersonalProvider } from '../auth/personal';
 import { consumirJti, crearVerificadorPortal } from '../auth/portal-jwt';
 import { redirectSeguro } from '../auth/redirect';
 import { abrirSesion } from '../auth/sesiones';
-import { buscarUsuarioPorEmail } from '../db';
+import { actualizarUsuario, buscarUsuarioPorEmail } from '../db';
 import { ErrorHttp, noEncontrado } from '../errores';
 import { respuestas } from './comun';
 
@@ -43,12 +44,36 @@ export const rutasPortal: FastifyPluginAsyncZod<{ personal: PersonalProvider }> 
   async function ingresar(req: FastifyRequest, reply: FastifyReply, token: string | undefined, destino: unknown) {
     if (!token) return volver(reply, 'validacion');
     const claims = await verificar(token);
-    if (!claims || !(await consumirJti(db, claims))) return volver(reply, 'token_invalido');
-    const id = await resolverIngreso(db, personal, claims.email);
+    // Un pase de consulta (`use=acceso`) nunca abre sesión.
+    if (!claims || claims.use === 'acceso' || !(await consumirJti(db, claims))) return volver(reply, 'token_invalido');
+    const id = await resolverIngreso(db, personal, claims.email, {
+      altaPortal: claims.use === 'login' ? { nombre: claims.nombre ?? claims.email } : undefined,
+    });
+    if (id && claims.use === 'login' && claims.rol) await aplicarRol(req, id, claims.email, claims.rol);
     const sesion = id ? await abrirSesion(app.deps, req, reply, id) : null;
     if (!sesion) return volver(reply, 'usuario_no_habilitado');
     await registrarAcceso(db, sesion.id);
     return reply.redirect(redirectSeguro(destino), 303);
+  }
+
+  /** El rol de Personal manda. Si dejara al sistema sin administradores, se conserva el actual. */
+  async function aplicarRol(req: FastifyRequest, id: string, email: string, rol: Rol) {
+    if ((await buscarUsuarioPorEmail(db, email))?.rol === rol) return;
+    await actualizarUsuario(db, id, { rol }).catch((e: unknown) => {
+      if (!(e instanceof ErrorHttp && e.codigo === 'conflicto')) throw e;
+      req.log.warn('No se aplicó el rol del portal: quedaría el sistema sin administradores');
+    });
+  }
+
+  /** Si el correo puede ingresar y con qué rol local. */
+  async function consultarAcceso(req: FastifyRequest, email: string) {
+    const local = await buscarUsuarioPorEmail(db, email);
+    const empleado = await personal.buscarPorEmail(email).catch((e: unknown) => {
+      req.log.warn({ err: e }, 'No se pudo consultar Personal');
+      return null;
+    });
+    const puede = empleado ? empleado.activo && !local?.bloqueado : !!local?.activo;
+    return { puede, local, empleado };
   }
 
   const delEncabezado = (req: FastifyRequest) => /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1];
@@ -119,14 +144,29 @@ export const rutasPortal: FastifyPluginAsyncZod<{ personal: PersonalProvider }> 
       },
     },
     async (req) => {
-      const { email } = req.query;
-      const local = await buscarUsuarioPorEmail(db, email);
-      const empleado = await personal.buscarPorEmail(email).catch((e: unknown) => {
-        req.log.warn({ err: e }, 'No se pudo consultar Personal');
-        return null;
-      });
-      const existe = empleado ? empleado.activo && !local?.bloqueado : !!local?.activo;
+      const { puede: existe, local } = await consultarAcceso(req, req.query.email);
       return existe ? { existe, rol: local?.rol ?? ('solicitante' as const) } : { existe };
+    },
+  );
+
+  app.get(
+    '/sso/acceso',
+    {
+      onRequest: async (req) => consultas.consumir(req.ip),
+      schema: {
+        tags: ['sso'],
+        summary: 'EcoPortal consulta si la persona puede ingresar (Bearer con `use=acceso`)',
+        response: { ...respuestas(zAccesoSso), 401: zError },
+      },
+    },
+    async (req) => {
+      const token = delEncabezado(req);
+      const claims = token ? await verificar(token) : null;
+      if (claims?.use !== 'acceso') throw new ErrorHttp(401, 'no_autenticado', 'El pase del portal no es válido.');
+      const { puede, local, empleado } = await consultarAcceso(req, claims.email);
+      // Quien no figura ni aquí ni en Personal ya fue validado por el portal: se lo da de alta al ingresar.
+      const acceso = !local && !empleado ? true : puede;
+      return acceso ? { acceso, rol: claims.rol ?? local?.rol ?? ('solicitante' as const) } : { acceso };
     },
   );
 };
