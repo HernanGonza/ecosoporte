@@ -17,6 +17,8 @@ export interface ClaimsPortal {
 
 /** Vida máxima de un pase con `use`: 60 s de emisión más 60 s de margen. */
 const VIDA_MAXIMA_SEG = 120;
+/** Cuánto puede adelantarse el reloj del emisor (contrato, sección 2b). */
+const ADELANTO_MAXIMO_SEG = 60;
 
 const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
@@ -30,6 +32,7 @@ export function mapearClaimsPortal(claims: Record<string, unknown>): ClaimsPorta
     if (use !== 'login' && use !== 'acceso') return null;
     if (typeof jti !== 'string' || !jti || typeof claims.aud !== 'string') return null;
     if (typeof iat !== 'number' || exp - iat > VIDA_MAXIMA_SEG) return null;
+    if (iat > Date.now() / 1000 + ADELANTO_MAXIMO_SEG) return null;
   }
   const rol = zRol.safeParse(claims.rol);
   return {

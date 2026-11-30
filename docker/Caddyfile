@@ -74,14 +74,10 @@
 			respond 404
 		}
 
-		# Documentación OpenAPI: Swagger UI necesita estilos y un script en línea.
+		# La documentación de la API (OpenAPI) no se publica; queda disponible solo en desarrollo.
 		@docs path /api/docs /api/docs/*
 		handle @docs {
-			header ?Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
-			reverse_proxy {$API_UPSTREAM:api:3000} {
-				# La API recibe una sola dirección, la ya validada.
-				header_up X-Forwarded-For {client_ip}
-			}
+			respond 404
 		}
 
 		# Solo /auth/portal es de la API: /login, /recuperar, etc. son rutas de la web.

@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { sql } from 'drizzle-orm';
 import { exportJWK, exportSPKI, generateKeyPair, SignJWT } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { mapearClaimsPortal } from '../../src/auth/mapear-claims';
 import { PersonalPostgresProvider } from '../../src/auth/personal';
 import { actualizarUsuario, buscarUsuarioPorEmail } from '../../src/db';
 import { crearBaseTemporal } from '../../../../tests/helpers/db';
@@ -50,7 +51,9 @@ describe('pases de EcoPortal', () => {
       (await app.inject({ method: 'POST', url: '/auth/portal', payload: { token } })).headers.location;
     const consultar = (token: string) =>
       app.inject({ url: '/sso/acceso', headers: { authorization: `Bearer ${token}` } });
-    return { pase, ingresar, consultar };
+    const porDireccion = async (token: string) =>
+      (await app.inject({ url: `/auth/portal?token=${token}` })).headers.location;
+    return { pase, ingresar, consultar, porDireccion };
   };
 
   it('da de alta a quien no figura y aplica el rol de Personal', async () => {
@@ -78,6 +81,23 @@ describe('pases de EcoPortal', () => {
     const unico = await p.pase({ email });
     expect(await p.ingresar(unico)).toBe('/');
     expect(await p.ingresar(unico)).toBe(no);
+  });
+
+  it('no admite el pase en la dirección, sin `use` ni emitido en el futuro', async () => {
+    const p = await montarPortal();
+    const email = correo('solicitante');
+    const no = '/login?error=token_invalido';
+    const bueno = await p.pase({ email });
+    expect(await p.porDireccion(bueno)).toBe(no);
+    // El intento por la dirección no lo consume.
+    expect(await p.ingresar(bueno)).toBe('/');
+    expect(await p.ingresar(await p.pase({ email, use: undefined }))).toBe(no);
+    const adelantado = (seg: number) => {
+      const iat = Math.floor(Date.now() / 1000) + seg;
+      return mapearClaimsPortal({ email, use: 'login', jti: 'x', aud: 'ecosoporte', iat, exp: iat + 60 });
+    };
+    expect(adelantado(30)).not.toBeNull();
+    expect(adelantado(300)).toBeNull();
   });
 
   it('/sso/acceso informa acceso y rol solo con un pase de consulta', async () => {
@@ -183,13 +203,15 @@ describe('ingreso por el portal', () => {
     const { publicKey, privateKey } = await generateKeyPair('RS256', { extractable: true });
     const pem = await exportSPKI(publicKey);
     const firmar = (kid?: string) =>
-      new SignJWT({ email: correo('tecnico') })
+      new SignJWT({ email: correo('tecnico'), use: 'login', aud: 'ecosoporte', jti: crypto.randomUUID() })
         .setProtectedHeader({ alg: 'RS256', kid })
         .setIssuer('portal.ecologia.misiones.gob.ar')
-        .setExpirationTime('5m')
+        .setIssuedAt()
+        .setExpirationTime('60s')
         .sign(privateKey);
     const app = await e.crear({ PORTAL_JWT_ALG: 'RS256', PORTAL_JWT_PUBLIC_KEY: pem.replace(/\n/g, '\\n') });
-    const probar = async (a: typeof app, t: string) => (await a.inject({ url: `/auth/portal?token=${t}` })).headers.location;
+    const probar = async (a: typeof app, t: string) =>
+      (await a.inject({ method: 'POST', url: '/auth/portal', payload: { token: t } })).headers.location;
     expect(await probar(app, await firmar())).toBe('/');
     // HS256 firmado con la clave pública como secreto.
     expect(await probar(app, await e.token({ email: correo('admin') }, { secreto: pem }))).toBe(

@@ -28,6 +28,8 @@ export const rutasPortal: FastifyPluginAsyncZod<{ personal: PersonalProvider }> 
   const { config, conexion } = app.deps;
   const { db } = conexion;
   const verificar = crearVerificadorPortal(config);
+  // Con EcoPortal (RS256) y en producción: el pase llega solo por POST y dice para qué es (`use`).
+  const estricto = config.produccion || config.PORTAL_JWT_ALG === 'RS256';
   // Muchos empleados comparten IP de salida: el margen es amplio.
   const ingresos = crearLimitador(Math.max(120, config.LOGIN_MAX_INTENTOS), MINUTO);
   const consultas = crearLimitador(300, MINUTO);
@@ -45,7 +47,8 @@ export const rutasPortal: FastifyPluginAsyncZod<{ personal: PersonalProvider }> 
     if (!token) return volver(reply, 'validacion');
     const claims = await verificar(token);
     // Un pase de consulta (`use=acceso`) nunca abre sesión.
-    if (!claims || claims.use === 'acceso' || !(await consumirJti(db, claims))) return volver(reply, 'token_invalido');
+    const sirve = !!claims && claims.use !== 'acceso' && (!estricto || claims.use === 'login');
+    if (!claims || !sirve || !(await consumirJti(db, claims))) return volver(reply, 'token_invalido');
     const id = await resolverIngreso(db, personal, claims.email, {
       altaPortal: claims.use === 'login' ? { nombre: claims.nombre ?? claims.email } : undefined,
     });
@@ -103,7 +106,11 @@ export const rutasPortal: FastifyPluginAsyncZod<{ personal: PersonalProvider }> 
         querystring: zConsulta,
       },
     },
-    async (req, reply) => ingresar(req, reply, req.query.token || delEncabezado(req), req.query.redirect),
+    async (req, reply) => {
+      // Un pase en la dirección queda en historiales y registros de intermediarios.
+      if (estricto) return volver(reply, 'token_invalido');
+      return ingresar(req, reply, req.query.token || delEncabezado(req), req.query.redirect);
+    },
   );
 
   app.post(

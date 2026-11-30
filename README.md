@@ -99,7 +99,7 @@ En local no hace falta `.env`. Para desplegar, copie `.env.example`, que explica
 
 El portal autentica a la persona y la envía con un JWT:
 
-- `GET /auth/portal?token=<JWT>&redirect=/mis-pedidos`
+- `GET /auth/portal?token=<JWT>&redirect=/mis-pedidos` (solo en desarrollo con HS256; con RS256 o en producción se rechaza)
 - `POST /auth/portal` con `token` en el cuerpo (JSON o formulario), recomendado: el token no queda en la URL.
 - `Authorization: Bearer <JWT>`
 

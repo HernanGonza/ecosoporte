@@ -61,5 +61,10 @@
     "@embedded-postgres/darwin-x64": true,
     "@embedded-postgres/darwin-arm64": true,
     "@embedded-postgres/windows-x64": true
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "$esbuild"
+    }
   }
 }
