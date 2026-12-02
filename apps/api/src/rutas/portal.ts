@@ -50,7 +50,7 @@ export const rutasPortal: FastifyPluginAsyncZod<{ personal: PersonalProvider }> 
     const sirve = !!claims && claims.use !== 'acceso' && (!estricto || claims.use === 'login');
     if (!claims || !sirve || !(await consumirJti(db, claims))) return volver(reply, 'token_invalido');
     const id = await resolverIngreso(db, personal, claims.email, {
-      altaPortal: claims.use === 'login' ? { nombre: claims.nombre ?? claims.email } : undefined,
+      altaPortal: claims.use === 'login' ? { nombre: claims.nombre ?? claims.email, area: claims.area } : undefined,
     });
     if (id && claims.use === 'login' && claims.rol) await aplicarRol(req, id, claims.email, claims.rol);
     const sesion = id ? await abrirSesion(app.deps, req, reply, id) : null;

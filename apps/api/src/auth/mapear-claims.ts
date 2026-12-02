@@ -13,6 +13,8 @@ export interface ClaimsPortal {
   use: 'login' | 'acceso' | null;
   /** Rol que figura en Personal. null = el portal no lo informa y se conserva el local. */
   rol: Rol | null;
+  /** Área en Personal (solo en pases de ingreso). null = no se informa y se conserva la local. */
+  area: string | null;
 }
 
 /** Vida máxima de un pase con `use`: 60 s de emisión más 60 s de margen. */
@@ -43,5 +45,6 @@ export function mapearClaimsPortal(claims: Record<string, unknown>): ClaimsPorta
     exp,
     use: use ?? null,
     rol: rol.success ? rol.data : null,
+    area: use === 'login' ? (texto(claims.area)?.slice(0, 120) ?? null) : null,
   };
 }

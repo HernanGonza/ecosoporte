@@ -5,7 +5,7 @@ import { exportJWK, exportSPKI, generateKeyPair, SignJWT } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mapearClaimsPortal } from '../../src/auth/mapear-claims';
 import { PersonalPostgresProvider } from '../../src/auth/personal';
-import { actualizarUsuario, buscarUsuarioPorEmail } from '../../src/db';
+import { actualizarUsuario, buscarUsuarioPorEmail, obtenerUsuarioSesion } from '../../src/db';
 import { crearBaseTemporal } from '../../../../tests/helpers/db';
 import pg from 'pg';
 import { CLAVE_PORTAL, correo, montarApi, type Api } from './base';
@@ -66,6 +66,24 @@ describe('pases de EcoPortal', () => {
     // Sin rol, o con uno desconocido, se conserva el local.
     expect(await p.ingresar(await p.pase({ email, rol: 'jefe' }))).toBe('/');
     expect((await buscarUsuarioPorEmail(e.db, email))?.rol).toBe('tecnico');
+  });
+
+  it('toma el área de Personal del pase de ingreso, la actualiza y la conserva si no viene', async () => {
+    const p = await montarPortal();
+    const email = correo('area-portal');
+    const area = async () => (await obtenerUsuarioSesion(e.db, (await buscarUsuarioPorEmail(e.db, email))!.id))?.areaNombre;
+    expect(await p.ingresar(await p.pase({ email, area: 'Dirección de Informática' }))).toBe('/');
+    expect(await area()).toBe('Dirección de Informática');
+    // Sin el claim se conserva; con otro valor se actualiza.
+    expect(await p.ingresar(await p.pase({ email }))).toBe('/');
+    expect(await area()).toBe('Dirección de Informática');
+    expect(await p.ingresar(await p.pase({ email, area: 'Dirección de Recursos Humanos' }))).toBe('/');
+    expect(await area()).toBe('Dirección de Recursos Humanos');
+    // Un usuario desactivado no se reactiva por el pase.
+    const u = (await buscarUsuarioPorEmail(e.db, email))!;
+    await actualizarUsuario(e.db, u.id, { activo: false });
+    expect(await p.ingresar(await p.pase({ email, area: 'Otra' }))).toBe('/no-habilitado');
+    expect((await buscarUsuarioPorEmail(e.db, email))?.activo).toBe(false);
   });
 
   it('solo ingresa con use=login, aud propio, un solo uso y vida corta', async () => {
