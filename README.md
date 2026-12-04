@@ -1,5 +1,7 @@
 # ECOsoporte
 
+Producción: <https://ecosoporte.ecologia.misiones.gob.ar>
+
 Pedidos de soporte técnico del Ministerio de Ecología y RNR de Misiones: los empleados piden ayuda desde la
 computadora o el celular y el equipo de Desarrollo/Soporte la gestiona con tablero kanban, mensajería en
 tiempo real, plazos y estadísticas.
@@ -145,8 +147,6 @@ cp .env.example .env     # complete lo marcado [OBLIGATORIO]
 docker compose up -d --build
 docker compose exec api cat /data/secretos/admin-inicial   # contraseña del administrador
 ```
-
-> El despliegue con Docker **no se probó en contenedores**. Verifique el primer arranque en el servidor.
 
 Guía completa, Metabase, backups y restauración: [docs/OPERACION.md](docs/OPERACION.md).
 
